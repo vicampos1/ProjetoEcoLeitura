@@ -28,6 +28,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).with_name(".env"))
 from servicos import gerar_texto
+from fonetica import criar_aba_fonetica
+from missoes import criar_aba_missoes
 
 
 # ----------------------------- CONFIGURAÇÕES -----------------------------
@@ -404,265 +406,279 @@ with gr.Blocks(
     mascote_state = gr.State(None)
     indice_mascote_state = gr.State(None)
 
-    gr.Markdown(
-            """
-            # 🌱 EcoLeitura
-            ### Aprendendo a ler, cuidando do planeta!
-            Gere um texto ambiental com IA, leia em voz alta e receba um retorno automático
-            para apoiar sua prática de leitura.
-            """
-        )
+    with gr.Tabs():
 
-    gr.Markdown("## Escolha seu mascote!")
+        with gr.Tab("Leitura Ambiental"):
 
-    with gr.Column(visible=True) as area_selecao_mascote:
+            gr.Markdown(
+                    """
+                    # 🌱 EcoLeitura
+                    ### Aprendendo a ler, cuidando do planeta!
+                    Gere um texto ambiental com IA, leia em voz alta e receba um retorno automático
+                    para apoiar sua prática de leitura.
+                    """
+                )
 
-        gr.Markdown(
-            "Escolha um amigo da natureza para acompanhar "
-            "suas missões de leitura."
-        )
+            gr.Markdown("## Escolha seu mascote!")
 
-        mascote = gr.Gallery(
-            value=IMAGENS_MASCOTES,
-            label="Escolha seu companheiro de aventura",
-            columns=4,
-            height=450,
-            object_fit="contain",
-            allow_preview=False,
-            interactive=False
-        )
+            with gr.Column(visible=True) as area_selecao_mascote:
 
-        confirmar_mascote = gr.Button(
-            "Escolher mascote",
-            variant="primary"
-        )
+                gr.Markdown(
+                    "Escolha um amigo da natureza para acompanhar "
+                    "suas missões de leitura."
+                )
 
+                mascote = gr.Gallery(
+                    value=IMAGENS_MASCOTES,
+                    label="Escolha seu companheiro de aventura",
+                    columns=4,
+                    height=450,
+                    object_fit="contain",
+                    allow_preview=False,
+                    interactive=False
+                )
 
-    with gr.Column(visible=False) as area_mascote_escolhido:
-
-        imagem_mascote_escolhido = gr.Image(
-            show_label=False,
-            height=200,
-            interactive=False,
-            container=False
-        )
-
-        mensagem_mascote = gr.Markdown()
-
-        reescolher_btn = gr.Button(
-            "Escolher outro mascote mascote",
-            variant="secondary"
-        )
+                confirmar_mascote = gr.Button(
+                    "Escolher mascote",
+                    variant="primary"
+                )
 
 
-        gr.Markdown(
-            """
-            ## Prepare sua aventura
-            Escolha o assunto que deseja explorar e
-            o nível de dificuldade da sua leitura.
-            """
-        )
+            with gr.Column(visible=False) as area_mascote_escolhido:
 
-    with gr.Group():
-        with gr.Row():
-            tema = gr.Dropdown(
-                choices=TEMAS,
-                value=TEMAS[0],
-                label="Qual tema você quer explorar?"
+                imagem_mascote_escolhido = gr.Image(
+                    show_label=False,
+                    height=200,
+                    interactive=False,
+                    container=False
+                )
+
+                mensagem_mascote = gr.Markdown()
+
+                reescolher_btn = gr.Button(
+                    "Escolher outro mascote",
+                    variant="secondary"
+                )
+
+
+                gr.Markdown(
+                    """
+                    ## Prepare sua aventura
+                    Escolha o assunto que deseja explorar e
+                    o nível de dificuldade da sua leitura.
+                    """
+                )
+
+            with gr.Group():
+                with gr.Row():
+                    tema = gr.Dropdown(
+                        choices=TEMAS,
+                        value=TEMAS[0],
+                        label="Qual tema você quer explorar?"
+                    )
+
+                    nivel = gr.Radio(
+                        choices=NIVEIS,
+                        value="Iniciante",
+                        label="Escolha seu nível de leitura"
+                    )
+            
+
+            gr.Markdown(
+                """
+                ##  Sua missão de leitura
+                Prepare-se para descobrir algo novo sobre a natureza!
+                """
             )
 
-            nivel = gr.Radio(
-                choices=NIVEIS,
-                value="Iniciante",
-                label="Escolha seu nível de leitura"
-            )
-       
+            with gr.Group():
+                gerar_btn = gr.Button(
+                    "Começar missão de leitura - Gere um texto com a IA",
+                    variant="primary"
+                )
 
-    gr.Markdown(
-        """
-        ##  Sua missão de leitura
-        Prepare-se para descobrir algo novo sobre a natureza!
-        """
-    )
+                status_geracao = gr.Markdown()
 
-    with gr.Group():
-        gerar_btn = gr.Button(
-            "Começar missão de leitura - Gere um texto com a IA",
-            variant="primary"
-        )
+                texto_original = gr.Textbox(
+                    label="Leia o texto abaixo com atenção",
+                    lines=5,
+                    placeholder="Sua missão de leitura aparecerá aqui."
+                )
 
-        status_geracao = gr.Markdown()
-
-        texto_original = gr.Textbox(
-            label="Leia o texto abaixo com atenção",
-            lines=5,
-            placeholder="Sua missão de leitura aparecerá aqui."
-        )
-
-    gr.Markdown("---")
-    gr.Markdown(
-        """
-        ##  Desafio da leitura
-        Chegou a hora de mostrar suas habilidades!
-        Leia o texto em voz alta e grave sua leitura.
-        """
-    )
-
-    with gr.Group():
-        audio = gr.Audio(
-            sources=["microphone", "upload"],
-            type="filepath",
-            label="Grave sua leitura aqui"
-        )
-
-        avaliar_btn = gr.Button(
-            "Concluir desafio - Vamos avaliar sua leitura?",
-            variant="primary"
-        )
-
-        transcricao = gr.HTML(
-            value="""
-            <div class="resultado-transcricao">
-                <strong>O que foi reconhecido na sua leitura</strong>
-                <p>A transcrição aparecerá aqui após a avaliação.</p>
-            </div>
-            """
-        )
-
-    gr.Markdown(
-        """
-        ##   Suas conquistas
-        Veja como foi sua aventura de leitura!
-        Cada atividade é uma oportunidade de aprender.
-        """
-    )
-
-    with gr.Group():
-        with gr.Row(elem_classes=["area-mascote"]):
-            imagem_resultado_mascote = gr.Image(
-                show_label=False,
-                height=180,
-                interactive=False,
-                visible=False,
-                container=False,
-                elem_classes=["imagem-mascote"]
+            gr.Markdown("---")
+            gr.Markdown(
+                """
+                ##  Desafio da leitura
+                Chegou a hora de mostrar suas habilidades!
+                Leia o texto em voz alta e grave sua leitura.
+                """
             )
 
-            mensagem_resultado_mascote = gr.Markdown(
-                elem_classes=["balao-mascote"]
+            with gr.Group():
+                audio = gr.Audio(
+                    sources=["microphone", "upload"],
+                    type="filepath",
+                    label="Grave sua leitura aqui"
+                )
+
+                avaliar_btn = gr.Button(
+                    "Concluir desafio - Vamos avaliar sua leitura?",
+                    variant="primary"
+                )
+
+                transcricao = gr.HTML(
+                    value="""
+                    <div class="resultado-transcricao">
+                        <strong>O que foi reconhecido na sua leitura</strong>
+                        <p>A transcrição aparecerá aqui após a avaliação.</p>
+                    </div>
+                    """
+                )
+
+            gr.Markdown(
+                """
+                ##   Suas conquistas
+                Veja como foi sua aventura de leitura!
+                Cada atividade é uma oportunidade de aprender.
+                """
             )
 
-        relatorio = gr.Markdown(
-            "O resultado da sua missão aparecerá aqui."
+            with gr.Group():
+                with gr.Row(elem_classes=["area-mascote"]):
+                    imagem_resultado_mascote = gr.Image(
+                        show_label=False,
+                        height=180,
+                        interactive=False,
+                        visible=False,
+                        container=False,
+                        elem_classes=["imagem-mascote"]
+                    )
+
+                    mensagem_resultado_mascote = gr.Markdown(
+                        elem_classes=["balao-mascote"]
+                    )
+
+                relatorio = gr.Markdown(
+                    "O resultado da sua missão aparecerá aqui."
+                )
+
+                gr.Markdown("### Histórico das suas aventuras")
+
+                tabela_historico = gr.Dataframe(
+                    headers=["Data", "Tema", "Nível", "Resultado", "Feedback"],
+                    datatype=["str", "str", "str", "str", "str"],
+                    interactive=False,
+                    wrap=True,
+                    label="Missões realizadas"
+                )
+
+                limpar_btn = gr.Button(
+                    "Começar uma nova aventura",
+                    variant="secondary"
+                )
+
+            gr.Markdown(
+                """
+                ---
+                <small>
+                AVISO: ferramenta experimental para apoio à alfabetização. O reconhecimento
+                automático pode errar, especialmente com vozes infantis, sotaques e ruídos.
+                A atividade deve ser acompanhada por um adulto/educador. O áudio é processado
+                durante a atividade e não é salvo por este código.
+                </small>
+                """
+            )
+
+            gerar_btn.click(
+                fn=gerar_e_atualizar,
+                inputs=[tema, nivel, historico_state],
+                outputs=[texto_original, status_geracao],
+            )
+
+            avaliar_btn.click(
+                fn=processar_leitura,
+                inputs=[
+                    audio,
+                    texto_original,
+                    tema,
+                    nivel,
+                    historico_state,
+                    mascote_state
+                ],
+                outputs=[
+                    transcricao,
+                    relatorio,
+                    tabela_historico,
+                    historico_state,
+                    imagem_resultado_mascote,
+                    mensagem_resultado_mascote
+                ],
+            )
+
+            mascote.select(
+                fn=registrar_selecao,
+                outputs=[indice_mascote_state]
         )
 
-        gr.Markdown("### Histórico das suas aventuras")
+            confirmar_mascote.click(
+                fn=escolher_mascote,
+                inputs=[indice_mascote_state],
+                outputs=[
+                    mascote_state,
+                    mensagem_mascote,
+                    area_selecao_mascote,
+                    area_mascote_escolhido,
+                    imagem_mascote_escolhido,
+                    reescolher_btn
+                ]
+            )
 
-        tabela_historico = gr.Dataframe(
-            headers=["Data", "Tema", "Nível", "Resultado", "Feedback"],
-            datatype=["str", "str", "str", "str", "str"],
-            interactive=False,
-            wrap=True,
-            label="Missões realizadas"
-        )
+            reescolher_btn.click(
+                fn=reescolher_mascote,
+                inputs=[],
+                outputs=[
+                    area_selecao_mascote,
+                    area_mascote_escolhido,
+                    imagem_mascote_escolhido,
+                    reescolher_btn,
+                    mascote_state,
+                    mensagem_mascote,
+                    indice_mascote_state
+                ]
+            )
 
-        limpar_btn = gr.Button(
-            "Começar uma nova aventura",
-            variant="secondary"
-        )
+            limpar_btn.click(
+                fn=limpar_atividade,
+                inputs=[],
+                outputs=[
+                    texto_original,
+                    audio,
+                    transcricao,
+                    relatorio,
+                    tabela_historico,
+                    historico_state,
+                    imagem_resultado_mascote,
+                    mensagem_resultado_mascote
+                ],
+            )
+        
+        with gr.Tab("Aprendendo Palavras"):
+            criar_aba_fonetica(transcrever_audio)
 
-    gr.Markdown(
-        """
-        ---
-        <small>
-        AVISO: ferramenta experimental para apoio à alfabetização. O reconhecimento
-        automático pode errar, especialmente com vozes infantis, sotaques e ruídos.
-        A atividade deve ser acompanhada por um adulto/educador. O áudio é processado
-        durante a atividade e não é salvo por este código.
-        </small>
-        """
-    )
-
-    gerar_btn.click(
-        fn=gerar_e_atualizar,
-        inputs=[tema, nivel, historico_state],
-        outputs=[texto_original, status_geracao],
-    )
-
-    avaliar_btn.click(
-        fn=processar_leitura,
-        inputs=[
-            audio,
-            texto_original,
-            tema,
-            nivel,
-            historico_state,
-            mascote_state
-        ],
-        outputs=[
-            transcricao,
-            relatorio,
-            tabela_historico,
-            historico_state,
-            imagem_resultado_mascote,
-            mensagem_resultado_mascote
-        ],
-    )
-
-    mascote.select(
-        fn=registrar_selecao,
-        outputs=[indice_mascote_state]
-)
-
-    confirmar_mascote.click(
-        fn=escolher_mascote,
-        inputs=[indice_mascote_state],
-        outputs=[
-            mascote_state,
-            mensagem_mascote,
-            area_selecao_mascote,
-            area_mascote_escolhido,
-            imagem_mascote_escolhido,
-            reescolher_btn
-        ]
-    )
-
-    reescolher_btn.click(
-        fn=reescolher_mascote,
-        inputs=[],
-        outputs=[
-            area_selecao_mascote,
-            area_mascote_escolhido,
-            imagem_mascote_escolhido,
-            reescolher_btn,
-            mascote_state,
-            mensagem_mascote,
-            indice_mascote_state
-        ]
-    )
-
-    limpar_btn.click(
-        fn=limpar_atividade,
-        inputs=[],
-        outputs=[
-            texto_original,
-            audio,
-            transcricao,
-            relatorio,
-            tabela_historico,
-            historico_state,
-            imagem_resultado_mascote,
-            mensagem_resultado_mascote
-        ],
-    )
+        with gr.Tab("Missões- Salve o meio ambiente"):
+            criar_aba_missoes(mascote_state)
 
 
 if __name__ == "__main__":
-   demo.launch(
-    allowed_paths=[
-        os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            "imagens"
-        )
-    ]
-)
+    demo.launch(
+        allowed_paths=[
+            os.path.join(
+                os.path.dirname(os.path.abspath(__file__)),
+                "imagens"
+            ),
+            os.path.join(
+                os.path.dirname(os.path.abspath(__file__)),
+                "imagens_palavras"
+            )  
+        ]
+    )

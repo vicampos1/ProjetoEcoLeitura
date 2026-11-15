@@ -1,6 +1,6 @@
 import os
 import re
-
+import random
 import gradio as gr
 from google import genai
 from google.genai import types
@@ -127,13 +127,7 @@ def gerar_texto(tema, nivel, historico):
 
     if tema in SUBTEMAS:
         opcoes = SUBTEMAS[tema]
-
-        chave = (tema, nivel)
-        indice = indice_subtemas.get(chave, 0)
-
-        subtema = opcoes[indice % len(opcoes)]
-
-        indice_subtemas[chave] = indice + 1
+        subtema = random.choice(opcoes)
     else:
         subtema = tema
     
@@ -255,3 +249,5 @@ def gerar_texto(tema, nivel, historico):
 
     except Exception as erro:
         raise gr.Error(f"Erro ao gerar texto: {erro}")
+
+
