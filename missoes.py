@@ -20,7 +20,7 @@ MISSOES = [
         "id": "rio",
         "titulo": "O rio precisa de ajuda",
         "historia": "O Senhor Raposo encontrou muito lixo perto do rio. Alguns animais estão preocupados porque a água pode ficar suja. Seu mascote quer ajudar a proteger o rio.",
-        "pergunta": "O que você e seu mascote fariam para ajudar o rio?"
+        "pergunta": "O que você e seu amigo da natureza fariam para ajudar o rio?"
     },
     {
         "id": "arvore",
@@ -31,25 +31,25 @@ MISSOES = [
     {
         "id": "floresta",
         "titulo": "A floresta ameaçada",
-        "historia": "O Senhor Raposo quer derrubar muitas árvores da floresta para construir uma estrada. Os animais podem perder seus lares. Seu mascote pede sua ajuda para encontrar outra solução.",
+        "historia": "O Senhor Raposo quer derrubar muitas árvores da floresta para construir uma estrada. Os animais podem perder seus lares. Seu amigo da natureza pede sua ajuda para encontrar outra solução.",
         "pergunta": "O que você faria para evitar a destruição da floresta?"
     },
     {
         "id": "praia",
         "titulo": "Um dia na praia",
-        "historia": "Um grupo de pessoas deixou garrafas, sacolas e embalagens na areia. O vento pode levar esse lixo para o mar e prejudicar os animais. Seu mascote percebe o problema.",
+        "historia": "Um grupo de pessoas deixou garrafas, sacolas e embalagens na areia. O vento pode levar esse lixo para o mar e prejudicar os animais. Seu amigo da natureza percebe o problema.",
         "pergunta": "Como você ajudaria a limpar e proteger a praia?"
     },
     {
         "id": "amazonia",
         "titulo": "Salvando a Amazônia",
-        "historia": "Uma empresa quer derrubar muitas árvores da Floresta Amazônica para construir uma fábrica. Os animais podem perder suas casas, e a natureza será prejudicada. Seu mascote pede sua ajuda para encontrar uma solução.",
+        "historia": "Uma empresa quer derrubar muitas árvores da Floresta Amazônica para construir uma fábrica. Os animais podem perder suas casas, e a natureza será prejudicada. Seu amigo da natureza pede sua ajuda para encontrar uma solução.",
         "pergunta": "O que você faria para proteger a floresta?"
     },
     {
         "id": "cidade",
         "titulo": "A cidade e o lixo",
-        "historia": "Em uma cidade, algumas pessoas jogam lixo nas ruas e perto dos rios. Quando chove, o lixo pode entupir os bueiros e causar alagamentos. Seu mascote quer ajudar a cidade.",
+        "historia": "Em uma cidade, algumas pessoas jogam lixo nas ruas e perto dos rios. Quando chove, o lixo pode entupir os bueiros e causar alagamentos. Seu amigo da natureza quer ajudar a cidade.",
         "pergunta": "O que você faria para resolver esse problema?"
     }
 ]

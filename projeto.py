@@ -62,23 +62,45 @@ PASTA_MASCOTES = os.path.join(
 NIVEIS = ["Iniciante", "Intermediário", "Avançado"]
 
 MASCOTES = {
-    "Tuca": "a Tartaruga",
-    "Pintado": "a Onça-pintada",
-    "Lia": "a Raposa",
-    "Capiz": "a Capivara",
-    "Azul": "a Arara-azul",
-    "Lento": "o Bicho-preguiça",
-    "Tuti": "o Tamanduá",
-    "Pipo": "o Sapo"
+    "Boitatá": "a Serpente de Fogo",
+    "Boto Cor de Rosa": "o Boto-cor-de-rosa",
+    "Caipora": "o Guardião dos Animais",
+    "Curupira": "o Protetor das Florestas",
+    "Iara": "a Guardiã das Águas",
+    "Mãe do Ouro": "a Protetora das Riquezas Naturais",
+    "Mapinguari": "o Guardião da Floresta",
+    "Saci": "o Travesso da Floresta"
+}
+
+HISTORIAS_MASCOTES = {
+    "Boitatá": "Uma serpente de fogo que protege os campos e as florestas contra quem provoca queimadas.",
+
+    "Boto Cor de Rosa": "Nas lendas amazônicas, o boto pode se transformar em um homem e participar das festas às margens dos rios.",
+
+    "Caipora": "Um ser encantado que vive nas matas e protege os animais contra caçadores que desrespeitam a natureza.",
+
+    "Curupira": "Guardião das florestas, tem os pés virados para trás e confunde quem tenta prejudicar as árvores e os animais.",
+
+    "Iara": "Uma sereia encantada dos rios brasileiros, conhecida por sua beleza e seu canto misterioso.",
+
+    "Mãe do Ouro": "Uma luz dourada e misteriosa que aparece nas matas e montanhas, associada à proteção dos tesouros da terra.",
+
+    "Mapinguari": "Uma criatura gigante e misteriosa que vive nas florestas amazônicas e aparece em histórias sobre os perigos da mata.",
+
+    "Saci": "Um menino travesso de uma perna só, com gorro vermelho, que cria redemoinhos e faz brincadeiras pelas matas."
 }
 
 
 IMAGENS_MASCOTES = [
     (
-        os.path.join(PASTA_MASCOTES, f"{nome.lower()}.png"),
-        f"{nome}, {animal}"
+        os.path.join(
+            PASTA_MASCOTES,
+            ( f"{nome.lower()}.png"
+            )
+        ),
+        nome
     )
-    for nome, animal in MASCOTES.items()
+    for nome in MASCOTES
 ]
 
 # Modelos carregados sob demanda para a primeira abertura da aplicação ser mais rápida.
@@ -109,7 +131,7 @@ def obter_modelo_whisper():
 
 def transcrever_audio(caminho_audio):
     if not caminho_audio:
-        raise gr.Error("Grave sua leitura ou envie um arquivo de áudio.")
+        raise gr.Error("Grave sua leitura ou envie um arquivo de áudio. Caso tenha gravado, verifique se apertou o botão PARAR")
 
 
     modelo = obter_modelo_whisper()
@@ -314,7 +336,7 @@ def limpar_atividade():
 
 def escolher_mascote(selecao):
     if selecao is None:
-        raise gr.Error("Escolha um mascote para continuar.")
+        raise gr.Error("Escolha um amigo da natureza para continuar.")
 
     nome = list(MASCOTES.keys())[selecao]
     animal = MASCOTES[nome]
@@ -352,7 +374,7 @@ def reescolher_mascote():
 
 def reacao_mascote(nome_mascote, percentual):
     if not nome_mascote:
-        return None, "Escolha um mascote para acompanhar sua aventura!"
+        return None, "Escolha um amigo da natureza para acompanhar sua aventura!"
 
     if percentual >= 80:
         mensagem = (
@@ -375,12 +397,36 @@ def reacao_mascote(nome_mascote, percentual):
             "para melhorar ainda mais!"
         )
 
-    caminho_imagem = os.path.join(
-        PASTA_MASCOTES,
-        f"{nome_mascote.lower()}.png"
-    )
+    caminho_imagem = imagem_reacao_mascote(nome_mascote, percentual)
 
     return caminho_imagem, mensagem
+
+def imagem_reacao_mascote(nome_mascote, percentual):
+    # Usa o mesmo nome de arquivo definido para cada mascote
+    arquivos = {
+        "Boitatá": "boitatá.png",
+        "Boto Cor de Rosa": "boto cor de rosa.png",
+        "Caipora": "caipora.png",
+        "Curupira": "curupira.png",
+        "Iara": "iara.png",
+        "Mãe do Ouro": "mãe do ouro.png",
+        "Mapinguari": "mapinguari.png",
+        "Saci": "saci.png"
+    }
+
+    arquivo = arquivos.get(nome_mascote)
+
+    if not arquivo:
+        return None
+
+    if percentual >= 80:
+        pasta = os.path.join(PASTA_MASCOTES, "mascote_feliz")
+    elif percentual <= 50:
+        pasta = os.path.join(PASTA_MASCOTES, "mascote_triste")
+    else:
+        pasta = PASTA_MASCOTES
+
+    return os.path.join(pasta, arquivo)
 
 def registrar_selecao(evt: gr.SelectData):
     return evt.index
@@ -400,11 +446,18 @@ with open(CAMINHO_CSS, "r", encoding="utf-8") as arquivo:
 
 with gr.Blocks(
     title="EcoLeitura — Alfabetização e Meio Ambiente", 
-    theme=gr.themes.Soft(), css = CSS
     ) as demo:
     historico_state = gr.State([])
     mascote_state = gr.State(None)
     indice_mascote_state = gr.State(None)
+
+
+    gr.Markdown(
+                        """
+                        # 🌱 EcoLeitura
+                        ### Melhorando a leitura, cuidando do planeta!
+                        """
+                    )
 
     with gr.Tabs():
 
@@ -412,14 +465,12 @@ with gr.Blocks(
 
             gr.Markdown(
                     """
-                    # 🌱 EcoLeitura
-                    ### Aprendendo a ler, cuidando do planeta!
                     Gere um texto ambiental com IA, leia em voz alta e receba um retorno automático
                     para apoiar sua prática de leitura.
                     """
                 )
 
-            gr.Markdown("## Escolha seu mascote!")
+            gr.Markdown("## Escolha seu amigo da natureza!")
 
             with gr.Column(visible=True) as area_selecao_mascote:
 
@@ -435,11 +486,12 @@ with gr.Blocks(
                     height=450,
                     object_fit="contain",
                     allow_preview=False,
-                    interactive=False
+                    interactive=False,
+                     elem_id="galeria-mascotes"
                 )
 
                 confirmar_mascote = gr.Button(
-                    "Escolher mascote",
+                    "Escolher amigo",
                     variant="primary"
                 )
 
@@ -456,7 +508,7 @@ with gr.Blocks(
                 mensagem_mascote = gr.Markdown()
 
                 reescolher_btn = gr.Button(
-                    "Escolher outro mascote",
+                    "Escolher outro amigo da natureza",
                     variant="secondary"
                 )
 
@@ -518,7 +570,8 @@ with gr.Blocks(
                 audio = gr.Audio(
                     sources=["microphone", "upload"],
                     type="filepath",
-                    label="Grave sua leitura aqui"
+                    label="Grave sua leitura aqui", 
+                    elem_classes="audio-jogo"
                 )
 
                 avaliar_btn = gr.Button(
@@ -663,7 +716,7 @@ with gr.Blocks(
             )
         
         with gr.Tab("Aprendendo Palavras"):
-            criar_aba_fonetica(transcrever_audio)
+            criar_aba_fonetica(transcrever_audio, mascote_state)
 
         with gr.Tab("Missões- Salve o meio ambiente"):
             criar_aba_missoes(mascote_state)
@@ -671,6 +724,8 @@ with gr.Blocks(
 
 if __name__ == "__main__":
     demo.launch(
+        theme=gr.themes.Soft(),
+        css=CSS,
         allowed_paths=[
             os.path.join(
                 os.path.dirname(os.path.abspath(__file__)),
@@ -679,6 +734,7 @@ if __name__ == "__main__":
             os.path.join(
                 os.path.dirname(os.path.abspath(__file__)),
                 "imagens_palavras"
-            )  
+            ),
+            PASTA_MASCOTES
         ]
     )
