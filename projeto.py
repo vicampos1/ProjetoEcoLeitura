@@ -483,7 +483,7 @@ with gr.Blocks(
                     value=IMAGENS_MASCOTES,
                     label="Escolha seu companheiro de aventura",
                     columns=4,
-                    height=450,
+                    height=560,
                     object_fit="contain",
                     allow_preview=False,
                     interactive=False,
@@ -554,7 +554,8 @@ with gr.Blocks(
                 texto_original = gr.Textbox(
                     label="Leia o texto abaixo com atenção",
                     lines=5,
-                    placeholder="Sua missão de leitura aparecerá aqui."
+                    placeholder="Sua missão de leitura aparecerá aqui.",
+                    elem_id="texto-leitura"
                 )
 
             gr.Markdown("---")
@@ -596,124 +597,129 @@ with gr.Blocks(
                 """
             )
 
-            with gr.Group():
-                with gr.Row(elem_classes=["area-mascote"]):
-                    imagem_resultado_mascote = gr.Image(
-                        show_label=False,
-                        height=180,
+            with gr.Column(visible=False) as area_conquistas:
+
+                with gr.Group():
+                    with gr.Row(elem_classes=["area-mascote"]):
+                        imagem_resultado_mascote = gr.Image(
+                            show_label=False,
+                            height=180,
+                            interactive=False,
+                            visible=False,
+                            container=False,
+                            elem_classes=["imagem-mascote"]
+                        )
+
+                        mensagem_resultado_mascote = gr.Markdown(
+                            elem_classes=["balao-mascote"]
+                        )
+
+                    relatorio = gr.Markdown(
+                        "O resultado da sua missão aparecerá aqui."
+                    )
+
+                    gr.Markdown("### Histórico das suas aventuras")
+
+                    tabela_historico = gr.Dataframe(
+                        headers=["Data", "Tema", "Nível", "Resultado", "Feedback"],
+                        datatype=["str", "str", "str", "str", "str"],
                         interactive=False,
-                        visible=False,
-                        container=False,
-                        elem_classes=["imagem-mascote"]
+                        wrap=True,
+                        label="Missões realizadas"
                     )
 
-                    mensagem_resultado_mascote = gr.Markdown(
-                        elem_classes=["balao-mascote"]
+                    limpar_btn = gr.Button(
+                        "Começar uma nova aventura",
+                        variant="secondary"
                     )
 
-                relatorio = gr.Markdown(
-                    "O resultado da sua missão aparecerá aqui."
+                gr.Markdown(
+                    """
+                    ---
+                    <small>
+                    AVISO: ferramenta experimental para apoio à alfabetização. O reconhecimento
+                    automático pode errar, especialmente com vozes infantis, sotaques e ruídos.
+                    A atividade deve ser acompanhada por um adulto/educador. O áudio é processado
+                    durante a atividade e não é salvo por este código.
+                    </small>
+                    """
                 )
 
-                gr.Markdown("### Histórico das suas aventuras")
-
-                tabela_historico = gr.Dataframe(
-                    headers=["Data", "Tema", "Nível", "Resultado", "Feedback"],
-                    datatype=["str", "str", "str", "str", "str"],
-                    interactive=False,
-                    wrap=True,
-                    label="Missões realizadas"
+                gerar_btn.click(
+                    fn=gerar_e_atualizar,
+                    inputs=[tema, nivel, historico_state],
+                    outputs=[texto_original, status_geracao],
                 )
 
-                limpar_btn = gr.Button(
-                    "Começar uma nova aventura",
-                    variant="secondary"
+                avaliar_btn.click(
+                    fn=processar_leitura,
+                    inputs=[
+                        audio,
+                        texto_original,
+                        tema,
+                        nivel,
+                        historico_state,
+                        mascote_state
+                    ],
+                    outputs=[
+                        transcricao,
+                        relatorio,
+                        tabela_historico,
+                        historico_state,
+                        imagem_resultado_mascote,
+                        mensagem_resultado_mascote
+                    ],
+                ).success(
+                    fn=lambda: gr.update(visible=True),
+                    outputs=[area_conquistas]
                 )
 
-            gr.Markdown(
-                """
-                ---
-                <small>
-                AVISO: ferramenta experimental para apoio à alfabetização. O reconhecimento
-                automático pode errar, especialmente com vozes infantis, sotaques e ruídos.
-                A atividade deve ser acompanhada por um adulto/educador. O áudio é processado
-                durante a atividade e não é salvo por este código.
-                </small>
-                """
+                mascote.select(
+                    fn=registrar_selecao,
+                    outputs=[indice_mascote_state]
             )
 
-            gerar_btn.click(
-                fn=gerar_e_atualizar,
-                inputs=[tema, nivel, historico_state],
-                outputs=[texto_original, status_geracao],
-            )
+                confirmar_mascote.click(
+                    fn=escolher_mascote,
+                    inputs=[indice_mascote_state],
+                    outputs=[
+                        mascote_state,
+                        mensagem_mascote,
+                        area_selecao_mascote,
+                        area_mascote_escolhido,
+                        imagem_mascote_escolhido,
+                        reescolher_btn
+                    ]
+                )
 
-            avaliar_btn.click(
-                fn=processar_leitura,
-                inputs=[
-                    audio,
-                    texto_original,
-                    tema,
-                    nivel,
-                    historico_state,
-                    mascote_state
-                ],
-                outputs=[
-                    transcricao,
-                    relatorio,
-                    tabela_historico,
-                    historico_state,
-                    imagem_resultado_mascote,
-                    mensagem_resultado_mascote
-                ],
-            )
+                reescolher_btn.click(
+                    fn=reescolher_mascote,
+                    inputs=[],
+                    outputs=[
+                        area_selecao_mascote,
+                        area_mascote_escolhido,
+                        imagem_mascote_escolhido,
+                        reescolher_btn,
+                        mascote_state,
+                        mensagem_mascote,
+                        indice_mascote_state
+                    ]
+                )
 
-            mascote.select(
-                fn=registrar_selecao,
-                outputs=[indice_mascote_state]
-        )
-
-            confirmar_mascote.click(
-                fn=escolher_mascote,
-                inputs=[indice_mascote_state],
-                outputs=[
-                    mascote_state,
-                    mensagem_mascote,
-                    area_selecao_mascote,
-                    area_mascote_escolhido,
-                    imagem_mascote_escolhido,
-                    reescolher_btn
-                ]
-            )
-
-            reescolher_btn.click(
-                fn=reescolher_mascote,
-                inputs=[],
-                outputs=[
-                    area_selecao_mascote,
-                    area_mascote_escolhido,
-                    imagem_mascote_escolhido,
-                    reescolher_btn,
-                    mascote_state,
-                    mensagem_mascote,
-                    indice_mascote_state
-                ]
-            )
-
-            limpar_btn.click(
-                fn=limpar_atividade,
-                inputs=[],
-                outputs=[
-                    texto_original,
-                    audio,
-                    transcricao,
-                    relatorio,
-                    tabela_historico,
-                    historico_state,
-                    imagem_resultado_mascote,
-                    mensagem_resultado_mascote
-                ],
-            )
+                limpar_btn.click(
+                    fn=limpar_atividade,
+                    inputs=[],
+                    outputs=[
+                        texto_original,
+                        audio,
+                        transcricao,
+                        relatorio,
+                        tabela_historico,
+                        historico_state,
+                        imagem_resultado_mascote,
+                        mensagem_resultado_mascote
+                    ],
+                )
         
         with gr.Tab("Aprendendo Palavras"):
             criar_aba_fonetica(transcrever_audio, mascote_state)

@@ -92,7 +92,8 @@ body {
 
 /* Painel central */
 .gradio-container {
-    max-width: 1100px !important;
+    width: 100% !important;
+    max-width: 1250px !important;
     margin: 0 auto !important;
     background: rgba(237, 250, 230, 0.96) !important;
     border-radius: 24px !important;
@@ -369,7 +370,7 @@ body {
 /* Textos comuns e instruções */
 .gradio-container p,
 .gradio-container .prose p {
-    font-size: 17px;
+    font-size: 20px;
     line-height: 1.6;
 }
 
@@ -383,22 +384,22 @@ body {
 
 /* Textos dos botões */
 .gradio-container button {
-    font-size: 16px;
+    font-size: 18px;
 }
 
 /* Textos das abas */
 .gradio-container .tab-nav button {
-    font-size: 16px;
+    font-size: 20px;
 }
 
 /* Títulos das seções */
 .gradio-container h2 {
-    font-size: 25px;
+    font-size: 21px;
 }
 
 /* Subtítulos */
 .gradio-container h3 {
-    font-size: 21px;
+    font-size: 22px;
 }
 
 
@@ -602,4 +603,28 @@ body {
     --primary-500: #48A85B;
     --primary-600: #348B48;
     --color-accent: #48A85B;
+}
+
+
+
+
+/* ######## TEXTO GERADO PELA IA - ÁREA DE LEITURA ######## */
+
+#texto-leitura textarea,
+#texto-leitura input {
+    font-size: 24px !important;
+    font-weight: 500 !important;
+    line-height: 1.8 !important;
+    color: #245C36 !important;
+    letter-spacing: 0.5px !important;
+    padding: 15px !important;
+}
+
+/* Adaptação para telas menores */
+@media (max-width: 768px) {
+    #texto-leitura textarea,
+    #texto-leitura input {
+        font-size: 21px !important;
+        line-height: 1.7 !important;
+    }
 }

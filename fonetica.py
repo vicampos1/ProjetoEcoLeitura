@@ -157,7 +157,7 @@ def avaliar_pronuncia(audio, estado, transcrever_audio, nome_mascote):
 
 
     mensagem = (
-        f"Palavra reconhecida: **{reconhecido}**. Muito bem! Agora escolha a imagem."
+        f"Palavra reconhecida: **{reconhecido}**. Muito bem! Agora escolha a imagem relacionada a essa palavra."
         if correto else
         f"O reconhecimento identificou **{reconhecido}**. "
         "Vamos ouvir a palavra e tentar novamente. "
@@ -243,8 +243,9 @@ def criar_aba_fonetica(transcrever_audio, mascote_state):
     audio = gr.Audio(sources=["microphone", "upload"], type="filepath",
                      label="Grave sua leitura", elem_classes="audio-jogo")
     avaliar = gr.Button("Verificar minha leitura")
-    feedback = gr.Markdown()
     reacao_fonetica = gr.HTML()
+    feedback = gr.Markdown()
+    
     ouvir = gr.Button("Ouvir a palavra", visible=False)
     audio_modelo = gr.Audio(label="Pronúncia da palavra", visible=False,
                             interactive=False, autoplay=False)
