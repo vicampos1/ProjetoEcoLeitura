@@ -12,12 +12,6 @@ Funcionalidades
 - O reconhecimento de fala verifica se a palavra foi identificada corretamente.
 - Quando a palavra não é reconhecida como esperado, a criança pode ouvir sua pronúncia por meio do gTTS e tentar novamente.
 - Quando a palavra é reconhecida, a criança identifica a imagem correspondente entre quatro opções.
-3. Missão: Salve o Meio Ambiente
-- A criança escolhe uma história pronta com um desafio ambiental.
-- Escreve uma solução para o problema apresentado.
-- O Gemini avalia a proposta e a classifica como Bom Caminho, Caminho Intermediário ou Caminho Ruim.
-- A atividade apresenta uma explicação educativa e uma sugestão para melhorar a resposta.
-- A criança pode revisar sua decisão e tentar novamente.
 Tecnologias utilizadas
 Tecnologia	Uso
 Python	Linguagem principal
@@ -35,7 +29,6 @@ EcoLeitura/
 ├── projeto.py              # Interface principal e integração das abas
 ├── servicos.py             # Geração de textos com Gemini
 ├── fonetica.py             # Atividade Aprendendo Palavras
-├── missoes.py              # Histórias prontas e avaliação de decisões
 ├── style.css               # Estilos da interface
 ├── requirements.txt        # Dependências Python
 ├── .gitignore
